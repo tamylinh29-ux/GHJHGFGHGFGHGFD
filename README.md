@@ -4,6 +4,7 @@ Dự án gồm 2 phần, cả hai đều **mã nguồn mở**, bạn đọc toà
 
 ```
 ai-wrapper/
+├─ start.py / start.bat / start.sh  → CHẠY CÁI NÀY: tự mở app, không cần làm gì thêm
 ├─ src/               → Giao diện web PWA (vỏ)
 │  ├─ index.html
 │  ├─ app.js
@@ -17,7 +18,28 @@ ai-wrapper/
 └─ README.md
 ```
 
-## 1. Chạy giao diện web
+## 0. Cách nhanh nhất — chạy như một "app" (chỉ cần Python đã cài sẵn)
+
+- **Windows**: bấm đúp `start.bat`
+- **macOS / Linux**: mở Terminal, gõ `./start.sh` (hoặc `python3 start.py`)
+
+Script sẽ tự cài 3 thư viện cần thiết (nếu chưa có), tự chạy Cầu nối Hệ thống, và tự mở
+giao diện bằng trình duyệt mặc định — bạn không cần gõ lệnh pip hay mở `index.html` thủ công nữa.
+Yêu cầu máy đã cài Python 3 (tải tại python.org nếu chưa có).
+
+## 0b. Lấy file thực thi (.exe / binary) không cần cài Python — qua GitHub
+
+Khi bạn đẩy code lên GitHub (xem mục 3), job **"Build App"** trong GitHub Actions sẽ tự động
+dùng PyInstaller để đóng gói thành 3 file thực thi độc lập:
+- `AI-Wrapper-Windows.zip` → chứa `AI-Wrapper.exe`
+- `AI-Wrapper-macOS.zip` → chứa file chạy được trên macOS
+- `AI-Wrapper-Linux.zip` → chứa file chạy được trên Linux
+
+Vào tab **Actions** (hoặc **Releases**) của repo sau khi push, tải file zip đúng hệ điều hành của
+bạn về, giải nén và chạy trực tiếp — không cần cài Python hay chạy lệnh pip nào nữa. Đây vẫn là
+bản dựng công khai từ đúng mã nguồn trong repo, không có bước làm rối hay ẩn giấu nào.
+
+## 1. Chạy giao diện web (thủ công, nếu không dùng start.py)
 
 Mở trực tiếp `src/index.html` bằng trình duyệt (Chrome/Edge/Safari/Firefox) trên PC, Mac, Linux,
 Android hoặc iOS. Có thể bấm "Thêm vào màn hình chính" để cài như một app độc lập.
