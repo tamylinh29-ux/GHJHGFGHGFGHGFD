@@ -41,7 +41,13 @@ jobs:
       - name: Build executable
         run: pyinstaller build-app.spec
 
-      - name: Zip the build output
+      - name: Zip the build output (Windows)
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: Compress-Archive -Path dist\* -DestinationPath "${{ matrix.artifact_name }}"
+
+      - name: Zip the build output (macOS / Linux)
+        if: matrix.os != 'windows-latest'
         shell: bash
         run: |
           cd dist
