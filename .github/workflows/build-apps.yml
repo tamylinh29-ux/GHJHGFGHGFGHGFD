@@ -1,0 +1,64 @@
+name: Build App (Windows / macOS / Linux executables)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact_name: AI-Wrapper-Windows.zip
+          - os: macos-latest
+            artifact_name: AI-Wrapper-macOS.zip
+          - os: ubuntu-latest
+            artifact_name: AI-Wrapper-Linux.zip
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install pyinstaller websockets pyautogui pillow
+
+      - name: Install Linux GUI libs (for pyautogui)
+        if: matrix.os == 'ubuntu-latest'
+        run: sudo apt-get update && sudo apt-get install -y scrot python3-tk python3-dev
+
+      - name: Build executable
+        run: pyinstaller build-app.spec
+
+      - name: Zip the build output
+        shell: bash
+        run: |
+          cd dist
+          zip -r "../${{ matrix.artifact_name }}" .
+          cd ..
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.artifact_name }}
+
+      - name: Attach to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: AI Wrapper build ${{ github.run_number }}
+          files: ${{ matrix.artifact_name }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
