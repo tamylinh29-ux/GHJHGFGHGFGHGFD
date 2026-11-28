@@ -1,0 +1,49 @@
+name: Build & Release (Open Source)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build (chi sao chep, khong lam roi ma)
+        run: node build.js
+
+      - name: Zip toan bo du an (web + bridge, mo hoan toan)
+        run: |
+          mkdir -p release/web release/bridge
+          cp -r dist/. release/web/
+          cp -r bridge/. release/bridge/
+          cp README.md release/ 2>/dev/null || true
+          cd release
+          zip -r ../AI-Wrapper-OpenSource.zip .
+          cd ..
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AI-Wrapper-OpenSource
+          path: AI-Wrapper-OpenSource.zip
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: AI Wrapper build ${{ github.run_number }}
+          files: AI-Wrapper-OpenSource.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
