@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Wrapper</title>
+<meta name="theme-color" content="#0b0f17">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:,">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+  :root{color-scheme:dark}
+  body{background:radial-gradient(circle at 20% 0%,#1b2340 0%,#0b0f17 55%);}
+  .glass{background:rgba(255,255,255,.06);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1)}
+  ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:3px}
+  .tab-btn.active{background:rgba(255,255,255,.12)}
+</style>
+</head>
+<body class="h-screen w-screen text-slate-100 font-sans overflow-hidden">
+
+<div class="flex h-full w-full">
+
+  <!-- CỘT TRÁI: Lịch sử & Cài đặt -->
+  <aside id="panelLeft" class="w-72 shrink-0 glass m-2 rounded-2xl flex-col hidden md:flex">
+    <div class="p-3 flex items-center justify-between border-b border-white/10">
+      <h1 class="font-semibold">Phiên làm việc</h1>
+      <button id="btnNewChat" class="text-xs px-2 py-1 rounded-lg bg-indigo-500/80 hover:bg-indigo-500">+ Mới</button>
+    </div>
+    <div id="sessionList" class="flex-1 overflow-y-auto p-2 space-y-1 text-sm"></div>
+    <div class="p-3 border-t border-white/10 space-y-2">
+      <div class="flex items-center justify-between text-xs">
+        <span>Cầu nối máy tính</span>
+        <span id="bridgeStatus" class="px-2 py-0.5 rounded-full bg-red-500/30 text-red-300">Offline</span>
+      </div>
+      <button id="btnKillSwitch" class="w-full text-sm py-2 rounded-xl bg-red-500/80 hover:bg-red-500">⏻ Kill Switch</button>
+      <button id="btnSettings" class="w-full text-sm py-2 rounded-xl bg-white/10 hover:bg-white/20">⚙ Cài đặt API Key</button>
+    </div>
+  </aside>
+
+  <!-- CỘT GIỮA: Chat -->
+  <main class="flex-1 flex flex-col m-2 ml-0 glass rounded-2xl overflow-hidden">
+    <div class="p-3 border-b border-white/10 flex items-center justify-between">
+      <span class="font-semibold">Khung chat chính</span>
+      <div class="md:hidden flex gap-1 text-xs">
+        <button class="tab-btn active px-2 py-1 rounded-lg" data-tab="left">Lịch sử</button>
+        <button class="tab-btn px-2 py-1 rounded-lg" data-tab="right">Giám sát</button>
+      </div>
+    </div>
+    <div id="chatLog" class="flex-1 overflow-y-auto p-4 space-y-3 text-sm"></div>
+    <div class="p-3 border-t border-white/10 flex gap-2">
+      <textarea id="inputBox" rows="1" placeholder="Nhập yêu cầu..." class="flex-1 resize-none rounded-xl bg-white/5 border border-white/10 px-3 py-2 outline-none focus:border-indigo-400"></textarea>
+      <button id="btnSend" class="px-4 rounded-xl bg-indigo-500 hover:bg-indigo-400 font-medium">Gửi</button>
+    </div>
+  </main>
+
+  <!-- CỘT PHẢI: Giám sát -->
+  <aside id="panelRight" class="w-80 shrink-0 glass m-2 rounded-2xl flex-col hidden md:flex">
+    <div class="p-3 border-b border-white/10 font-semibold">Luồng AI Giám Sát</div>
+    <div id="monitorLog" class="flex-1 overflow-y-auto p-3 space-y-2 text-xs font-mono"></div>
+
+    <div class="p-3 border-t border-white/10 space-y-2">
+      <p class="text-xs uppercase text-slate-400">Điều khiển máy tính (thủ công)</p>
+      <button id="btnScreenshot" class="w-full text-xs py-1.5 rounded-lg bg-white/10 hover:bg-white/20">📷 Chụp màn hình</button>
+      <img id="bridgeShot" class="w-full rounded-lg border border-white/10 hidden">
+      <input id="cmdInput" placeholder="Lệnh terminal..." class="w-full text-xs bg-white/5 border border-white/10 rounded-lg px-2 py-1">
+      <button id="btnRunCmd" class="w-full text-xs py-1.5 rounded-lg bg-indigo-500/80 hover:bg-indigo-500">▶ Chạy lệnh</button>
+    </div>
+
+    <div class="p-3 border-t border-white/10 space-y-2">
+      <p class="text-xs uppercase text-slate-400">Chế độ Tự động điều khiển máy</p>
+      <textarea id="autoTask" rows="2" placeholder="Nhiệm vụ, vd: mở Notepad và gõ xin chào" class="w-full text-xs bg-white/5 border border-white/10 rounded-lg px-2 py-1 resize-none"></textarea>
+      <div class="flex gap-2">
+        <button id="btnAutoStart" class="flex-1 text-xs py-1.5 rounded-lg bg-emerald-500/80 hover:bg-emerald-500">▶ Bắt đầu</button>
+        <button id="btnAutoStop" class="flex-1 text-xs py-1.5 rounded-lg bg-red-500/80 hover:bg-red-500">■ Dừng</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- MODAL CÀI ĐẶT -->
+<div id="settingsModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+  <div class="glass rounded-2xl p-5 w-[92%] max-w-md space-y-4">
+    <h2 class="font-semibold text-lg">Cài đặt API Key</h2>
+
+    <div class="space-y-2">
+      <p class="text-xs uppercase text-slate-400">AI Chính (Executor)</p>
+      <select id="execProvider" class="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1">
+        <option value="anthropic">Anthropic Claude</option>
+        <option value="openai">OpenAI</option>
+        <option value="gemini">Google Gemini</option>
+      </select>
+      <input id="execModel" placeholder="Tên model (vd: claude-sonnet-4-6)" class="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1">
+      <input id="execKey" type="password" placeholder="API Key" class="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1">
+    </div>
+
+    <div class="space-y-2">
+      <p class="text-xs uppercase text-slate-400">AI Giám Sát (Reviewer)</p>
+      <select id="revProvider" class="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1">
+        <option value="anthropic">Anthropic Claude</option>
+        <option value="openai">OpenAI</option>
+        <option value="gemini">Google Gemini</option>
+      </select>
+      <input id="revModel" placeholder="Tên model" class="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1">
+      <input id="revKey" type="password" placeholder="API Key" class="w-full bg-white/5 border border-white/10 rounded-lg px-2 py-1">
+    </div>
+
+    <p class="text-xs text-amber-300/90">⚠ Key được lưu CỤC BỘ trong trình duyệt (localStorage) và không gửi lên máy chủ nào của ứng dụng. Gọi API trực tiếp từ trình duyệt có thể bị một số nhà cung cấp chặn do CORS.</p>
+
+    <div class="flex justify-end gap-2 pt-1">
+      <button id="btnCloseSettings" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20">Đóng</button>
+      <button id="btnSaveSettings" class="px-3 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400">Lưu</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  const left=document.getElementById('panelLeft'), right=document.getElementById('panelRight');
+  if(b.dataset.tab==='left'){left.classList.remove('hidden');left.classList.add('flex');right.classList.add('hidden');}
+  else{right.classList.remove('hidden');right.classList.add('flex');left.classList.add('hidden');}
+}));
+</script>
+</body>
+</html>

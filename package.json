@@ -1,0 +1,9 @@
+{
+  "name": "ai-wrapper",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ung dung Vo PWA dieu khien AI (Executor + Reviewer) + Cau noi He thong - MA NGUON MO.",
+  "scripts": {
+    "build": "node build.js"
+  }
+}
